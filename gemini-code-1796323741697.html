@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Until the First Train</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  width:100%;
+  height:100%;
+  height:100dvh;
+  overflow:hidden;
+  background:#07050c;
+  color:#e8dfca;
+  font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',Georgia,serif;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:none;
+}
+body{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#g{
+  position:relative;
+  background:#000;
+  overflow:hidden;
+  box-shadow:0 0 30px rgba(0,0,0,.9);
+}
+#c{
+  width:100%;
+  height:100%;
+  image-rendering:pixelated;
+  display:block;
+  touch-action:none;
+}
+#g::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6));
+}
+#hud{
+  position:absolute;
+  left:0;right:0;top:0;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  padding:2% 2.5%;
+  font-size:clamp(11px,2.4vh,17px);
+  text-shadow:0 1px 6px #000;
+  z-index:3;
+  pointer-events:none;
+}
+#hud b{color:#e0a04a;font-weight:400;font-size:1.45em;letter-spacing:.06em}
+#hr{text-align:right;line-height:1.45}
+.bt{
+  pointer-events:auto;
+  background:rgba(8,6,12,.75);
+  color:#e8dfca;
+  border:1px solid #5a4a3a;
+  font:inherit;
+  font-size:.85em;
+  padding:.35em .75em;
+  margin-left:.4em;
+  margin-top:.25em;
+  cursor:pointer;
+  min-height:32px;
+  touch-action:manipulation;
+}
+.bt:active{background:#e0a04a;color:#0b0810}
+#pr{
+  position:absolute;
+  left:50%;
+  bottom:3.5%;
+  transform:translateX(-50%);
+  text-align:center;
+  font-size:clamp(12px,2.5vh,18px);
+  text-shadow:0 1px 6px #000;
+  z-index:3;
+  pointer-events:none;
+  min-height:1.4em;
+  padding:0 1em;
+  white-space:nowrap;
+}
+#back{
+  position:absolute;
+  left:2.5%;
+  bottom:3.5%;
+  z-index:4;
+  display:none;
+  padding:.45em .9em;
+  font-size:clamp(12px,2.4vh,17px);
+}
+#tst{
+  position:absolute;
+  left:0;right:0;top:18%;
+  text-align:center;
+  font-style:italic;
+  opacity:0;
+  transition:opacity .5s;
+  z-index:3;
+  pointer-events:none;
+  font-size:clamp(12px,2.5vh,19px);
+  padding:0 10%;
+  text-shadow:0 2px 8px #000;
+}
+#vn{
+  position:absolute;
+  left:50%;
+  bottom:3%;
+  transform:translateX(-50%);
+  width:94%;
+  max-height:88%;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  background:rgba(8,6,12,.94);
+  border-left:3px solid #e0a04a;
+  padding:2.5% 3%;
+  display:none;
+  z-index:6;
+  gap:2.5%;
+}
+#pt{
+  width:clamp(44px,11vh,92px);
+  height:clamp(44px,11vh,92px);
+  image-rendering:pixelated;
+  border:1px solid #5a4a3a;
+  flex:none;
+  align-self:flex-start;
+}
+#vb{flex:1;min-width:0}
+#vt{font-size:clamp(13px,2.7vh,21px);line-height:1.6;margin-bottom:.6em}
+#vt p{margin-bottom:.45em}
+#vt i{color:#6f9bb8}
+#vo button{
+  display:block;
+  width:100%;
+  text-align:left;
+  background:rgba(255,255,255,.02);
+  border:0;
+  border-top:1px solid #3a3040;
+  color:#e8dfca;
+  padding:.65em .4em;
+  min-height:42px;
+  font:inherit;
+  font-size:clamp(13px,2.6vh,20px);
+  cursor:pointer;
+  touch-action:manipulation;
+}
+#vo button:hover:not(:disabled),#vo button:active:not(:disabled){
+  color:#e0a04a;
+  background:rgba(224,160,74,.08);
+}
+#vo button:disabled{opacity:.35;cursor:default}
+.ov{
+  position:absolute;
+  inset:0;
+  z-index:9;
+  background:radial-gradient(ellipse at 70% 40%,rgba(60,20,50,.5),rgba(5,4,9,.97) 70%);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:4% 6%;
+  gap:4%;
+}
+.ov h1{font-weight:400;font-size:clamp(20px,5.5vh,44px);margin-bottom:.35em}
+.ov p{line-height:1.6;color:#cfc6b1;max-width:32em;margin:.5em 0;font-size:clamp(12px,2.4vh,18px)}
+.vt{
+  writing-mode:vertical-rl;
+  font-size:clamp(32px,15vh,120px);
+  letter-spacing:.14em;
+  color:#ff4f9a;
+  text-shadow:0 0 40px rgba(255,79,154,.4);
+  flex:none;
+}
+.go{
+  margin-top:.8em;
+  padding:.65em 1.6em;
+  background:none;
+  color:#e8dfca;
+  border:1px solid #e0a04a;
+  font:inherit;
+  font-size:clamp(13px,2.7vh,20px);
+  cursor:pointer;
+  min-height:44px;
+  touch-action:manipulation;
+}
+.go:hover,.go:active{background:#e0a04a;color:#0b0810}
+#rot{
+  display:none;
+  position:fixed;
+  top:env(safe-area-inset-top,8px);
+  left:50%;
+  transform:translateX(-50%);
+  background:rgba(8,6,12,.9);
+  border:1px solid #5a4a3a;
+  color:#e0a04a;
+  font-size:12px;
+  padding:5px 12px;
+  z-index:20;
+  pointer-events:none;
+  white-space:nowrap;
+}
+@media (max-width:768px) and (orientation:portrait){
+  #rot{display:block}
+}
+</style>
+</head>
+<body>
+<div id="rot">↻ Rotate phone sideways for full screen</div>
+<div id="g">
+  <canvas id="c" width="320" height="180"></canvas>
+  <div id="hud"><div id="hl"></div><div id="hr"></div></div>
+  <div id="tst"></div>
+  <div id="pr"></div>
+  <button class="bt" id="back"></button>
+  <div id="vn">
+    <canvas id="pt" width="32" height="32"></canvas>
+    <div id="vb"><div id="vt"></div><div id="vo"></div></div>
+  </div>
+  <div class="ov" id="st">
+    <div>
+      <h1>Until the First Train</h1>
+      <p>Tokyo, winter, 11:48 PM. You missed the last train again. Somewhere between here and the first train at dawn, you have to decide where you are going.</p>
+      <p style="color:#6f9bb8">Tap glowing spots to explore. Tap choices or press keys 1–4.</p>
+      <button class="go" id="play">Step into the night</button>
+    </div>
+    <div class="vt">始発まで</div>
+  </div>
+</div>
+
+<script>
+const $=i=>document.getElementById(i),cl=v=>Math.max(0,Math.min(100,v));
+
+/* ---------- responsive 16:9 viewport fit (fixes mobile rotation & URL bar) ---------- */
+function fitViewport(){
+  const g=$('g');
+  const cs=getComputedStyle(document.body);
+  const padX=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
+  const padY=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
+  const vw=(window.visualViewport?window.visualViewport.width:window.innerWidth)-padX;
+  const vh=(window.visualViewport?window.visualViewport.height:window.innerHeight)-padY;
+  const ratio=16/9;
+  let w=vw,h=vw/ratio;
+  if(h>vh){h=vh;w=vh*ratio;}
+  g.style.width=Math.floor(w)+'px';
+  g.style.height=Math.floor(h)+'px';
+}
+fitViewport();
+window.addEventListener('resize',fitViewport);
+window.addEventListener('orientationchange',()=>setTimeout(fitViewport,120));
+if(window.visualViewport)window.visualViewport.addEventListener('resize',fitViewport);
+
+const cv=$('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
+const R=(a,b,w,h,c)=>{X.fillStyle=c;X.fillRect(a|0,b|0,w|0,h|0)};
+const TX=(s,a,b,c,z)=>{X.fillStyle=c;X.font=(z||8)+'px "Hiragino Mincho ProN","Yu Mincho",serif';X.fillText(s,a,b)};
+const S={m:5000,e:70,w:30,tm:0,f:{},bag:{},loc:'street',open:0,rain:1};
+let T=0,Q=[],cur=[],hov=null,touchMode=0;
+
+/* ---------- audio ---------- */
+let AC,MG,aF,aG,hG,mute=0;
+function aI(){
+  if(AC)return;
+  AC=new(window.AudioContext||window.webkitAudioContext)();
+  MG=AC.createGain();MG.gain.value=.7;MG.connect(AC.destination);
+  const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const n=AC.createBufferSource();n.buffer=b;n.loop=true;
+  aF=AC.createBiquadFilter();aF.type='lowpass';
+  aG=AC.createGain();aG.gain.value=0;
+  n.connect(aF);aF.connect(aG);aG.connect(MG);n.start();
+  const o=AC.createOscillator();o.frequency.value=100;
+  hG=AC.createGain();hG.gain.value=0;
+  o.connect(hG);hG.connect(MG);o.start();
+  amb();
+}
+const AMB={street:[1800,.16,0],konbini:[900,.04,.02],cafe:[500,.05,.015],booth:[280,.06,.01],pachi:[3200,.3,0],ramen:[1500,.1,.01]};
+function amb(){if(!AC)return;const a=AMB[S.loc],t=AC.currentTime;aF.frequency.setTargetAtTime(a[0],t,.3);aG.gain.setTargetAtTime(a[1]+(S.loc==='street'&&S.rain?.1:0),t,.3);hG.gain.setTargetAtTime(a[2],t,.3)}
+function tone(f,d,ty,v,w,sl){if(!AC)return;w=w||0;const t=AC.currentTime+w,o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(sl,t+d);g.gain.setValueAtTime(v||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(MG);o.start(t);o.stop(t+d)}
+function noise(d,f,v,q){if(!AC)return;const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource();s.buffer=b;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=q||1;const g=AC.createGain();g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(MG);s.start()}
+const SFX={chime:()=>{tone(880,.25,'sine',.15);tone(660,.35,'sine',.15,.2)},vend:()=>{noise(.3,300,.3,1);tone(70,.25,'square',.2,.3);tone(120,.1,'square',.2,.5)},coin:()=>{tone(1400,.1,'square',.07);tone(1900,.2,'square',.07,.08)},page:()=>noise(.25,4000,.2,.5),shower:()=>noise(2.4,3500,.25,.4),buzz:()=>{tone(150,.15,'square',.1);tone(150,.15,'square',.1,.25)},no:()=>tone(160,.2,'square',.07),pachi:()=>{for(let i=0;i<12;i++)tone(900+Math.random()*900,.06,'square',.05,i*.07)},click:()=>tone(660,.05,'square',.04),train:()=>{noise(3,500,.25,.6);tone(90,3,'sawtooth',.05,0,60)},sizzle:()=>noise(1.5,5000,.15,.5),door:()=>{tone(300,.12,'triangle',.1);noise(.12,800,.1,1)},ok:()=>{tone(523,.2,'sine',.1);tone(784,.3,'sine',.1,.1)}};
+const snd=n=>AC&&SFX[n]&&SFX[n]();
+
+/* ---------- drawing ---------- */
+const FACE={clerk:['#e8c8a0','#222','#2fbf71'],recept:['#f0d0b0','#2a1a22','#222'],chef:['#d8b088','#666','#eee'],you:['#e0c098','#111','#445']};
+function face(w,m){const c=$('pt').getContext('2d'),f=FACE[w];c.fillStyle='#1b1830';c.fillRect(0,0,32,32);c.fillStyle=f[2];c.fillRect(4,24,24,8);c.fillStyle=f[0];c.fillRect(9,7,14,17);c.fillStyle=f[1];c.fillRect(8,4,16,6);c.fillRect(8,7,2,8);c.fillRect(22,7,2,8);c.fillStyle='#111';c.fillRect(12,15,2,2);c.fillRect(19,15,2,2);c.fillStyle='#a04040';c.fillRect(13,20,7,1);if(m){c.fillRect(12,19,1,1);c.fillRect(20,19,1,1)}if(w==='chef'){c.fillStyle='#fff';c.fillRect(8,5,16,2)}}
+function dStreet(){R(0,0,320,180,'#0f0c20');for(let i=0;i<8;i++)R(0,i*10,320,10,'rgba(255,70,150,'+i*.012+')');
+[[0,84,'#1b1b32'],[88,76,'#221a34'],[166,22,'#1a1a2e'],[190,46,'#1c1630'],[240,80,'#1a1a30']].forEach((b,i)=>{R(b[0],36+i%2*6,b[1],98,b[2]);for(let k=0;k<14;k++)for(let j=0;j<4;j++)if((k*7+j*3+i)%5<2)R(b[0]+4+k*6,42+j*14,3,4,'#e9c070')});
+R(6,80,76,14,'#2fbf71');TX('24 MART',16,91,'#fff',9);R(10,98,68,34,'#eaf4ff');R(14,102,60,4,'#9ab');R(14,112,60,4,'#9ab');
+R(94,70,64,12,'#ffb347');TX('漫画喫茶 NEGURA',97,80,'#2a1408',8);R(100,86,52,46,'#3a2418');R(106,92,40,40,'#ffcf80');
+R(168,100,18,34,'#c8d4e8');R(171,104,12,16,'#8fd0ff');R(171,124,12,5,'#e44');
+R(192,72,42,10,'#c1272d');TX('らーめん',198,81,'#fff',8);R(196,86,34,46,'#4a2a1a');R(200,90,26,5,'#e33');R(200,100,26,30,'#d8a050');
+for(let i=0;i<19;i++)R(242+i*4,62,3,3,(i+Math.floor(T*6))%2?'#ff4f9a':'#4fe0ff');R(242,66,76,16,'#ff4f9a');TX('PACHINKO',252,78,'#fff',9);R(246,86,68,46,'#2a1040');R(250,90,60,40,'#7a2a9a');
+R(0,134,320,46,'#16152a');[[6,76,'#2fbf71'],[94,64,'#ffb347'],[192,42,'#c1272d'],[242,76,'#ff4f9a']].forEach(r=>{X.globalAlpha=.22+.1*Math.sin(T*3+r[0]);R(r[0],138,r[1],30,r[2]);X.globalAlpha=1});
+for(let i=0;i<6;i++){const p=((T*(8+i*3)+i*60)%360)-20;R(p,112,5,20,'#06050c');R(p+1,108,3,4,'#06050c');if(S.rain)R(p-3,104,11,3,['#c33','#36c','#3a6'][i%3])}
+if(S.rain)for(let i=0;i<70;i++)R((i*53+T*40)%320,(i*37+T*220)%180,1,4,'rgba(150,180,255,.5)')}
+function dKon(){R(0,0,320,180,'#dfe9ef');R(0,130,320,50,'#8fa0a8');for(let r=0;r<3;r++){R(10,40+r*28,140,4,'#789');for(let i=0;i<20;i++)R(12+i*7,30+r*28,5,10,['#e44','#fc4','#4a8','#48c'][(i+r)%4])}
+R(165,28,66,78,'#cfe8ff');R(168,31,60,72,'#8fd0ff');for(let i=0;i<5;i++)R(172+i*11,38,8,24,['#d33','#fc3','#3a8'][i%3]);
+R(240,92,70,38,'#6b4a30');face('clerk',1);X.drawImage($('pt'),262,40,32,32);R(238,90,74,4,'#3a2418')}
+function dCafe(){R(0,0,320,180,'#2a1c1a');R(0,130,320,50,'#3a2a22');R(10,92,80,38,'#5a3a28');X.drawImage((face('recept',1),$('pt')),40,44,32,32);
+R(98,52,50,76,'#223');R(104,58,16,30,'#4fa0ff');R(126,58,16,30,'#e04040');R(158,36,34,92,'#120c0c');for(let i=0;i<3;i++)R(162,44+i*26,26,18,'#463');TX('14',172,60,'#e0a04a',8);
+for(let r=0;r<4;r++)for(let i=0;i<14;i++)R(198+i*6,34+r*22,4,18,['#e44','#fc4','#4a8','#48c','#c6c'][(i*3+r)%5]);R(294,50,24,80,'#6a8a9a');R(298,58,16,10,'#cfe')}
+function dBooth(){R(0,0,320,180,'#17121c');R(0,130,320,50,'#1d1622');R(30,20,100,60,'#223');const a=.6+.2*Math.sin(T*5);X.globalAlpha=a;R(34,24,92,52,'#7ab8ff');X.globalAlpha=1;
+R(20,92,130,64,'#3a2a4a');R(20,84,40,30,'#4a3a5a');R(230,30,70,50,'#2a2030');for(let i=0;i<5;i++)R(236,36+i*8,58,6,['#e44','#fc4','#4a8','#48c','#c6c'][i]);
+R(150,104,60,26,'#5a4030');R(158,96,16,8,'#e8dfca');R(236,100,40,24,'#111');R(240,104,32,16,'#6f9bb8');R(140,20,10,40,'#555')}
+function dPachi(){R(0,0,320,180,'#1a0c28');for(let r=0;r<2;r++)for(let i=0;i<8;i++){const c=['#ff4f9a','#4fe0ff','#ffd24f'][(i+r+Math.floor(T*4))%3];R(10+i*38,26+r*60,32,52,'#2a1a3a');R(13+i*38,29+r*60,26,30,c);R(13+i*38,62+r*60,26,10,'#111')}R(0,150,320,30,'#2a1030')}
+function dRamen(){R(0,0,320,180,'#2a1a10');R(0,120,320,60,'#4a2a18');R(10,34,50,76,'#a0a8b0');R(16,40,38,24,'#8fd0ff');for(let i=0;i<4;i++)R(16+i*10,72,8,8,['#e44','#fc4','#e44','#fc4'][i]);
+face('chef',1);X.drawImage($('pt'),200,40,32,32);R(150,110,160,14,'#7a4a28');R(180,96,12,14,'#eee');R(210,92,40,6,'#c1272d');if(S.f.r_eat&&Math.sin(T*3)>0)R(190,84,2,8,'rgba(255,255,255,.4)')}
+const DR={street:dStreet,konbini:dKon,cafe:dCafe,booth:dBooth,pachi:dPachi,ramen:dRamen};
+
+/* ---------- hotspots & touch-friendly pointer controls ---------- */
+const SP={street:[[0,40,84,92,'Konbini',()=>L('konbini')],[88,40,76,92,'Manga café Negura',()=>L('cafe')],[166,96,22,40,'Vending machine',()=>run('vend')],[190,60,46,74,'Ramen shop',()=>L('ramen')],[240,40,80,94,'Pachinko',()=>L('pachi')]],
+konbini:[[10,28,140,80,'Rice & bento',()=>run('k1')],[160,24,76,84,'Fridge',()=>run('k2')],[238,34,72,100,'Counter',()=>run('clerk')],[0,110,60,20,'Hot snacks',()=>run('k3')]],
+cafe:[[10,40,80,90,'Reception',()=>run('recep')],[96,50,54,80,'Drink bar',()=>run('drink')],[156,34,38,94,'To booth 14',()=>S.f.in?L('booth'):run('rcneed')],[196,30,92,92,'Manga shelves',()=>S.f.in?run('mshelf'):run('rcneed')],[292,48,28,84,'Shower',()=>S.f.in?run('shower'):run('rcneed')]],
+booth:[[30,20,100,60,'Screen',()=>run('anime')],[228,28,74,54,'Manga stack',()=>run('mshelf')],[148,92,64,42,'Food',()=>run('eat')],[234,98,46,28,'Phone',()=>run('phone')],[138,18,16,44,'Headphones',()=>run('phones')],[20,84,130,76,'Recliner',()=>run('sleep')]],
+pachi:[[10,20,300,120,'Play pachinko',()=>run('pachi')]],
+ramen:[[8,30,56,84,'Ticket machine',()=>run('rticket')],[196,36,44,50,'The cook',()=>run('rchef')]]};
+const EX={konbini:'street',cafe:'street',booth:'cafe',pachi:'street',ramen:'street'};
+const NAME={street:'Shinjuku back street',konbini:'24 Mart',cafe:'Manga café Negura',booth:'Booth 14',pachi:'Pachinko Palace',ramen:'Ramen counter'};
+
+function L(n){
+  S.loc=n;
+  hov=null;
+  $('pr').textContent=touchMode?'Tap a glowing spot':'';
+  snd(n==='street'||n==='cafe'?'door':'chime');
+  if(n==='konbini')snd('chime');
+  const b=$('back');
+  b.style.display=EX[n]?'block':'none';
+  b.textContent='◀ '+(EX[n]?NAME[EX[n]]:'');
+  amb();hud();flush();
+}
+$('back').addEventListener('pointerdown',e=>{e.preventDefault();if(!S.open&&EX[S.loc])L(EX[S.loc])});
+
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*320,(e.clientY-r.top)/r.height*180]};
+function findSpot(p,pad){
+  const list=SP[S.loc]||[];
+  // Exact match first
+  let hit=list.find(a=>p[0]>=a[0]&&p[0]<=a[0]+a[2]&&p[1]>=a[1]&&p[1]<=a[1]+a[3]);
+  if(hit||!pad)return hit;
+  // Expanded forgiving touch target (picks closest center if overlapping)
+  let best=null,bestD=1e9;
+  list.forEach(a=>{
+    if(p[0]>=a[0]-pad&&p[0]<=a[0]+a[2]+pad&&p[1]>=a[1]-pad&&p[1]<=a[1]+a[3]+pad){
+      const cx=a[0]+a[2]/2,cy=a[1]+a[3]/2;
+      const d=(p[0]-cx)**2+(p[1]-cy)**2;
+      if(d<bestD){bestD=d;best=a;}
+    }
+  });
+  return best;
+}
+
+cv.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')return;
+  const p=pt(e);
+  hov=findSpot(p,0);
+  $('pr').textContent=hov&&!S.open?hov[4]:'';
+});
+
+cv.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch')touchMode=1;
+  if(S.open||!AC)return;
+  e.preventDefault();
+  const p=pt(e);
+  const s=findSpot(p,e.pointerType==='touch'?8:0);
+  if(s){
+    hov=s;
+    $('pr').textContent=s[4];
+    snd('click');
+    setTimeout(()=>{hov=null;s[5]();},80);
+  }
+});
+
+/* ---------- engine ---------- */
+const MSGS=[{t:25,n:'mE1'},{t:95,n:'mB1'},{t:180,n:'mE2'},{t:262,n:'mE3'}];
+function adv(m){S.tm+=m;S.e=cl(S.e-m*.04);MSGS.forEach(g=>{if(S.tm>=g.t&&!g.d){g.d=1;Q.push(g.n)}});if(S.tm>=312&&!S.f.endq){S.f.endq=1;Q.push('end')}}
+function flush(){if(!S.open&&Q.length)setTimeout(()=>{if(!S.open&&Q.length)run(Q.shift())},400)}
+function ap(f){if(!f)return;if(f.m)S.m+=f.m;if(f.e)S.e=cl(S.e+f.e);if(f.w)S.w=cl(S.w+f.w);if(f.f)[].concat(f.f).forEach(k=>S.f[k]=1);if(f.bag)S.bag[f.bag]=(S.bag[f.bag]||0)+1;if(f.use)S.bag[f.use]--;if(f.snd)snd(f.snd);if(f.t)adv(f.t);let g=f.go;if(f.fn){const r=f.fn();if(r)g=r}if(f.loc)L(f.loc);hud();return g}
+function run(id){
+  let n=NODES[id];if(typeof n==='function')n=n();if(!n){flush();return}
+  S.open=1;
+  const l=typeof n.l==='function'?n.l():n.l;
+  $('vt').innerHTML=(n.title?'<p style="color:#e0a04a;font-size:1.3em">'+n.title+'</p>':'')+l.map(s=>'<p>'+(n.who==='phone'?'<i>':'')+s+(n.who==='phone'?'</i>':'')+'</p>').join('');
+  const fc=FACE[n.who];$('pt').style.display=fc?'block':'none';if(fc)face(n.who,1);
+  cur=(n.o||[{t:'Continue',fx:{}}]).filter(o=>!o.if||o.if());
+  if(n.fin)cur=[{t:'Begin the night again',fx:{fn:newGame}}];
+  const vo=$('vo');vo.innerHTML='';
+  cur.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.textContent=(i+1)+'.  '+o.t+(o.c?'  (¥'+o.c+')':'');
+    if(o.c&&S.m<o.c)b.disabled=true;
+    b.onclick=()=>pick(i);
+    vo.appendChild(b);
+  });
+  const vn=$('vn');vn.style.display='flex';vn.scrollTop=0;
+  snd('click');if(n.snd)snd(n.snd);hud();
+}
+function pick(i){const a=cur[i];if(!a)return;if(a.c){if(S.m<a.c){snd('no');return}S.m-=a.c;snd('coin')}S.open=0;$('vn').style.display='none';const g=ap(a.fx);if(a.r)toast(a.r);if(g)run(g);else flush()}
+addEventListener('keydown',e=>{if(S.open&&e.key>='1'&&e.key<='9')pick(+e.key-1)});
+function toast(t){const e=$('tst');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,4200)}
+const bar=v=>'▮'.repeat(Math.round(v/20))+'▯'.repeat(5-Math.round(v/20));
+function hud(){
+  const m=(23*60+48+S.tm)%1440;
+  $('hl').innerHTML='<b>'+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')+'</b><br>'+NAME[S.loc];
+  $('hr').innerHTML='¥'+S.m.toLocaleString()+'<br>Energy '+bar(S.e)+'<br>Warmth '+bar(S.w)+'<br><button class="bt" id="rb">Rain: '+(S.rain?'on':'off')+'</button><button class="bt" id="mb">Sound: '+(mute?'off':'on')+'</button>';
+  $('rb').onclick=()=>{S.rain=!S.rain;amb();hud()};
+  $('mb').onclick=()=>{mute=!mute;if(MG)MG.gain.value=mute?0:.7;hud()};
+}
+
+const ITEM={onigiri:['onigiri',8,4,10],bento:['bento box',14,6,20],chicken:['fried chicken',10,4,10],oden:['oden',8,10,15],noodles:['instant noodles',14,10,20],beer:['can of beer',-5,8,15],tea:['bottle of tea',3,4,5]};
+const buy=(k,c)=>({t:'Buy '+ITEM[k][0],c,fx:{bag:k},r:'Into the bag.'});
+
+/* ---------- story ---------- */
+const NODES={
+intro1:{l:['23:48. The last Chūō Line train leaves Shinjuku while you are still on the stairs.','The third time this month. Rain runs down the station sign. Your phone buzzes against your leg.'],o:[{t:'Watch the tail lights disappear.',fx:{w:-3,go:'intro2'}},{t:'Check the board for another train.',fx:{go:'intro2'}}]},
+intro2:{who:'phone',l:['Section Chief: “Tomorrow’s report. 8:30. Do not be late.”','Emi: “We need to talk tonight. I’m not angry. Please come home.”','You haven’t decided which message to answer.'],o:[{t:'Read Emi’s message again.',fx:{f:'read',w:-5,go:'intro3'}},{t:'Lock the screen and walk.',fx:{f:'avoid',go:'intro3'}}]},
+intro3:{l:['The night between the last train and the first lasts five hours. You know a place open all night, where nobody asks you anything.'],o:[{t:'Step into the neon.',fx:{loc:'street'}}]},
+vend:{l:['A vending machine hums at the curb, lit like a small shrine. Hot cans glow red, cold ones blue.'],o:[{t:'Hot canned coffee',c:130,fx:{w:5,e:3,t:3,snd:'vend'},r:'The can burns your palms. It feels good.'},{t:'Cold green tea',c:130,fx:{e:2,t:3,snd:'vend'}},{t:'Walk on.',fx:{}}]},
+k1:{l:['Rows of onigiri. Salmon, plum, tuna mayo. The bento are half price after midnight.'],o:[buy('onigiri',150),buy('bento',240),{t:'Leave the shelf.',fx:{}}]},
+k2:{l:['The fridge door fogs under your breath. Beer, tea, and a shelf of instant noodles that only need hot water.'],o:[buy('beer',230),buy('tea',130),buy('noodles',200),{t:'Leave the shelf.',fx:{}}]},
+k3:{l:['The hot case: fried chicken, a pot of oden steaming at the counter.'],o:[buy('chicken',220),buy('oden',260),{t:'Leave.',fx:{}}]},
+clerk:()=>S.f.gift?{who:'clerk',l:['“Same as always, sir? Take care of yourself tonight.”'],o:[{t:'“You too.”',fx:{w:2}}]}:S.f.clerk?{who:'clerk',l:['“This onigiri expires in five minutes. I’d only throw it away.”','He slides it across the counter without looking at you.'],o:[{t:'“Thank you.”',fx:{bag:'onigiri',w:10,f:'gift',snd:'ok'},r:'A small kindness. It weighs more than it should.'}]}:{who:'clerk',l:['“Rough night, sir? You were here Tuesday too. Same onigiri.”'],o:[{t:'“It’s just work.”',fx:{w:3,f:'clerk'}},{t:'“Is it that obvious?”',fx:{w:7,f:'clerk'},r:'He laughs, quietly. “Only to people who work nights.”'},{t:'Say nothing. Pay.',fx:{}}]},
+recep:()=>S.f.in?{who:'recept',l:['“Booth 14 is yours until five. Hot water’s at the drink bar.”'],o:[{t:'“Thank you.”',fx:{}},{t:'Check out and go to the station.',if:()=>S.tm>=250,fx:{go:'end'}}]}:{who:'recept',l:['“Welcome back. Same booth as last time?”','So she remembers. The overnight pack is ¥2,200.'],o:[{t:'“Yes, please.”',c:2200,fx:{f:['in','reg'],go:'rcok'}},{t:'“Something quieter.”',c:2200,fx:{f:'in',go:'rcok'}},{t:'Walk out.',fx:{loc:'street'}}]},
+rcok:{l:['A key card and a thin blanket slide across the counter. “Showers are ¥300 in coins.”','You wonder when you became someone who has a regular booth.'],o:[{t:'Continue',fx:{w:-3}}]},
+rcneed:{who:'recept',l:['“Members only, sir. Check in at the desk first.”'],o:[{t:'Continue',fx:{}}]},
+drink:()=>S.f.in?{l:['The drink bar is free with your pack. A coffee machine, a melon soda tap, and a tap of hot water.'],o:[{t:'Coffee, black',fx:{e:8,t:5,snd:'vend'}},{t:'Melon soda',fx:{w:6,t:5,snd:'vend'},r:'Absurdly green. Absurdly good.'},{t:'Hot water for the noodles',if:()=>S.bag.noodles>0&&!S.f.hw,fx:{f:'hw',snd:'vend'},r:'Carry it to the booth before it cools.'},{t:'Never mind.',fx:{}}]}:NODES.rcneed,
+shower:{l:['Hot water. The first real quiet of the night. You scrub the office out of your hair.','The mirror shows a man who looks older than thirty-eight.'],o:[{t:'Stay under the water.',c:300,fx:{e:12,w:8,t:30,snd:'shower'}},{t:'Never mind.',fx:{}}]},
+mshelf:{l:['Thousands of spines. Four catch your eye.'],o:[{t:'“Section Chief Tanabe vs. the Deadline Dragon”',fx:{t:35,snd:'page',go:'mA'}},{t:'“Hoshi no Eki” (Station at the Edge)',fx:{t:35,snd:'page',go:'mB'}},{t:'Put them back.',fx:{}}]},
+mA:{title:'Section Chief Tanabe, Vol. 12',l:['The dragon asks for a sixth report this week. Tanabe smiles politely. His sword is a hanko stamp.','Panel after panel, he wins and wins and wins. He is so tired his victory poses are wobbling.'],o:[{t:'Keep reading.',fx:{go:'mA2'}},{t:'Close it. Too close to home.',fx:{w:-3}}]},
+mA2:{title:'Last panel',l:['Tanabe falls asleep at his desk. The dragon, huge and fierce, covers him with a coat and turns off the lights.'],o:[{t:'Close the book slowly.',fx:{w:8,e:4},r:'You realize you were holding your breath.'}]},
+mB:{title:'Hoshi no Eki, Vol. 3',l:['A tiny station at the edge of the galaxy. Trains wait here for passengers who aren’t ready.','The stationmaster: “No train leaves until you tell me where you are going.”'],o:[{t:'Keep reading.',fx:{go:'mB2'}}]},
+mB2:{l:['The girl on the platform says: “I don’t know.” The stationmaster nods. “Then sit. We have time.”','They have all night. So do you.'],o:[{t:'Sit with that.',fx:{w:8,e:3}}]},
+anime:{l:['The small screen warms up. Tonight’s episode of “Hoshi no Eki”.','The audio is soft through the headphones. The room disappears.'],o:[{t:'Watch the whole episode.',fx:{t:30,w:6,e:4,snd:'page',go:'an2'}},{t:'Turn it off.',fx:{}}]},
+an2:{l:['In the end credits the stationmaster stands alone, waving at a train that has just left.','Someone has to stay behind to keep the lights on.'],o:[{t:'Continue',fx:{}}]},
+phones:{l:['The headphones muffle the world: the air conditioner, a stranger’s snoring, the distant ring of the pachinko hall.'],o:[{t:'Listen for a while.',fx:{t:15,w:3,e:3}},{t:'Put them back.',fx:{}}]},
+eat:()=>{const o=Object.keys(ITEM).filter(k=>S.bag[k]>0).map(k=>{const i=ITEM[k];return{t:'Eat the '+i[0],if:()=>k!=='noodles'||S.f.hw,fx:{use:k,e:i[1],w:i[2]>10?i[1]-2:i[2]/2,t:i[3],snd:'sizzle'},r:k==='beer'?'It tastes of every Friday you didn’t take off.':'Warm food. Warm hands.'}});return{l:o.length?['The little table holds what you carried in from the street.']:['Nothing to eat. The street is still out there.'],o:o.concat([{t:'Not now.',fx:{}}])}},
+phone:()=>S.f.replied?{who:'phone',l:['Your message is delivered. Three dots appear under it, and vanish.'],o:[{t:'Put the phone down.',fx:{}}]}:{who:'phone',l:['Emi’s last message sits at the top of the screen.','You have a few seconds, and a thumb.'],o:[{t:'“Working late. Don’t wait up.”',fx:{f:['lied','replied'],w:-8}},{t:'“I’m coming. First train.”',fx:{f:['promised','replied'],w:10},r:'Sent. Your heart is louder than the air conditioner.'},{t:'“Can we talk tomorrow?”',fx:{f:['postponed','replied'],w:-2}},{t:'Put the phone down.',fx:{}}]},
+mE1:{who:'phone',l:['Emi: “I put dinner in the fridge. Seven minutes in the microwave. Your good shirt is ironed.”'],o:[{t:'Read it twice.',fx:{w:-3,f:'read',snd:'buzz'}},{t:'Swipe it away.',fx:{f:'avoid',snd:'buzz'}}]},
+mB1:{who:'phone',l:['Section Chief: “Slide 12 is still wrong. Fix it before 7.”'],o:[{t:'“Understood.”',fx:{e:-8,w:-6,f:'obeyed',snd:'buzz'}},{t:'Leave it on read.',fx:{w:3,f:'ignored',snd:'buzz'}}]},
+mE2:{who:'phone',l:['Emi: “I left the hallway light on.”'],o:[{t:'Hold the phone for a moment.',fx:{w:-4,snd:'buzz'}}]},
+mE3:{who:'phone',l:['Emi: “The first train gets in at 5:40. I’ll be up.”'],o:[{t:'Type: “I’ll be there.”',fx:{f:'promised',w:8,snd:'buzz'}},{t:'Don’t answer.',fx:{snd:'buzz'}}]},
+pachi:{l:['The noise is a wall. Silver balls, bright lights, nobody talking. For ¥1,000 your mind can go quiet.'],o:[{t:'Play a bucket.',c:1000,fx:{t:30,snd:'pachi',fn:()=>{S.f.g=(S.f.g||0)+1;if(Math.random()<.35){S.m+=2600;return'pwin'}return'plose'}}},{t:'Just watch the lights.',fx:{t:10,w:-2}},{t:'Leave.',fx:{loc:'street'}}]},
+pwin:{l:['Silver balls pour out in a flood. ¥2,600 on the tray.','You feel nothing at all, which is the strangest part.'],o:[{t:'Continue',fx:{w:-2}}]},
+plose:()=>({l:['The balls vanish one by one. The machine sings anyway.',S.f.g>1?'The noise stopped you from thinking. That was the point. That is also the problem.':'You stare at the empty tray.'],o:[{t:'Continue',fx:{w:-5}}]}),
+rticket:{l:['The ticket machine: shoyu, miso, tonkotsu. You press a button and a slip drops out. Nobody asks how you are.'],o:[{t:'Shoyu ramen',c:950,fx:{w:14,e:10,t:30,f:'r_eat',snd:'sizzle',go:'reat'}},{t:'Shoyu ramen with egg',c:1050,fx:{w:17,e:10,t:30,f:'r_eat',snd:'sizzle',go:'reat'}},{t:'Not hungry.',fx:{}}]},
+reat:{l:['The broth is clear and hot. For three minutes, nothing else exists.'],o:[{t:'Continue',fx:{}}]},
+rchef:()=>S.f.chef?{who:'chef',l:['“Eat first. Decide after. That’s the only advice I’ve got.”'],o:[{t:'“Thanks.”',fx:{}}]}:{who:'chef',l:['“You look like my son after his first year at the company.”'],o:[{t:'“Does he still call you?”',fx:{w:6,f:'chef'},r:'“Every Sunday. I wait for it.”'},{t:'Bow and say nothing.',fx:{f:'chef'}}]},
+sleep:{l:['The recliner folds back with a long sigh. The blanket smells of other people’s nights.','Set an alarm, or don’t.'],o:[{t:'Alarm: 04:30',fx:{f:'alarm',fn:()=>{S.tm=Math.max(S.tm,282);S.e=cl(S.e+35);adv(0);return'dream'}}},{t:'Alarm: 05:00 (close call)',fx:{f:'alarm',fn:()=>{S.tm=Math.max(S.tm,306);S.e=cl(S.e+45);adv(0);return'dream'}}},{t:'No alarm. Just sleep.',fx:{f:'noalarm',fn:()=>{S.tm=330;S.e=cl(S.e+60);adv(0);return'dream'}}},{t:'Not yet.',fx:{}}]},
+dream:()=>({l:['You are at your desk. The office is empty and every phone rings at once.',S.f.lied?'Your own voice answers all of them: “Working late.”':S.f.promised?'Under the ringing you hear a train, and a voice: “I’ll be up.”':'Emi’s chair is empty. The hallway light behind it is on.',S.f.ignored?'The Section Chief’s mouth moves. No sound comes out.':'Slide 12 changes every time you look away.'],o:[{t:'Wake up.',fx:{go:'wake'}}]}),
+wake:()=>({l:[S.f.noalarm?'Light under the curtain. Too much light.':'The alarm. Your mouth is dry. The booth hums as if nothing has happened.'],o:[{t:'Continue',fx:{}}]}),
+end:()=>S.f.noalarm?NODES.miss:{l:['The first train is announced somewhere above the street. Dawn is a grey stripe behind the signs.','Your phone holds two unanswered messages. You hold your phone.'],o:[{t:'Take the train to the office.',fx:{go:'eOff'}},{t:'Take the train home.',fx:{go:'eHome'}},{t:'Call Emi first.',fx:{go:'eCall'}},{t:'Go back to the booth for another hour.',fx:{go:'eStay'}}]},
+miss:{title:'Missed',fin:1,l:['You wake at 07:41. Eleven messages. The booth hums as if nothing happened.','The first train left a long time ago, and so did the chance to arrive on time for anything.']},
+eOff:{title:'The Desk',fin:1,l:['The 5:12 to Shinjuku is nearly empty. At 8:29 you are at your desk. Nobody asks where you were.','Somewhere behind you, a hallway light is still on.']},
+eHome:()=>({title:'The Light Left On',fin:1,l:['The 5:40 train gets in as the sky turns pale. The door is not locked.',S.f.promised||S.f.read?'Emi is asleep on the sofa with the hallway light still on. You sit beside her without a word.':'Emi is awake. She doesn’t say anything either. She moves over on the sofa.','It is not a solution. It is the beginning of one.']}),
+eCall:()=>S.w>=45?{title:'Two Voices',fin:1,l:['She answers before the first ring has finished.','“I was awake,” she says. “Are you okay?” For the first time in months, you tell her the truth. The train arrives. You stay on the line until you reach her door.']}:{title:'Unanswered',fin:1,l:['It rings, and rings. You stand on the platform with the phone to your ear until the train arrives.','She calls back before the doors close. You answer.']},
+eStay:{title:'Booth 14',fin:1,l:['You pull the blanket up. The booth hums.','Somewhere, a train you didn’t take is arriving at a station where no one is waiting for you yet.']}};
+
+function newGame(){Object.assign(S,{m:5000,e:70,w:30,tm:0,f:{},bag:{},loc:'street',open:0});MSGS.forEach(m=>m.d=0);Q=[];L('street');return'intro1'}
+
+$('play').addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch')touchMode=1;
+});
+$('play').onclick=()=>{
+  aI();
+  if(AC.state==='suspended')AC.resume();
+  $('st').style.display='none';
+  fitViewport();
+  L('street');
+  run('intro1');
+};
+
+function frame(ts){
+  requestAnimationFrame(frame);
+  T=ts/1000;
+  DR[S.loc]();
+  (SP[S.loc]||[]).forEach(a=>{
+    const p=.5+.5*Math.sin(T*3);
+    X.globalAlpha=.45+.5*p;
+    // Slightly larger pulse indicator so hotspots read clearly on small phone screens
+    R(a[0]+a[2]/2-2,a[1]+a[3]/2-2,4,4,'#ffd080');
+    X.globalAlpha=1;
+    if(a===hov&&!S.open){
+      X.strokeStyle='#ffd080';
+      X.strokeRect(a[0]+.5,a[1]+.5,a[2],a[3]);
+    }
+  });
+}
+hud();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
